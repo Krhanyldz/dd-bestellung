@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>dean&amp;david – Bestellung</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <h1 class="brand">dean&amp;david</h1>
+      <nav class="view-switch" aria-label="Ansicht wählen">
+        <button type="button" class="view-btn active" data-view="zaehlen" aria-pressed="true">
+          Zählen
+        </button>
+        <button type="button" class="view-btn" data-view="bestellung" aria-pressed="false">
+          Bestellung <span id="order-badge" class="badge" hidden>0</span>
+        </button>
+      </nav>
+    </div>
+
+    <nav id="area-tabs" class="area-tabs" role="tablist" aria-label="Bereich wählen">
+      <button type="button" class="area-tab active" role="tab" data-area="kuehlhaus" aria-selected="true">
+        Kühlhaus
+      </button>
+      <button type="button" class="area-tab" role="tab" data-area="kueche" aria-selected="false">
+        Küche
+      </button>
+      <button type="button" class="area-tab" role="tab" data-area="getraenke" aria-selected="false">
+        Getränke
+      </button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- Ansicht 1: Zählen -->
+    <section id="view-zaehlen" class="view" aria-label="Bestände zählen">
+      <ul id="count-list" class="count-list"></ul>
+    </section>
+
+    <!-- Ansicht 2: Bestellung -->
+    <section id="view-bestellung" class="view" aria-label="Bestellliste" hidden>
+      <div id="order-content"></div>
+
+      <div class="reset-area">
+        <button type="button" id="btn-reset" class="btn-reset">
+          Neu starten
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sicherheitsabfrage für "Neu starten" -->
+  <dialog id="reset-dialog" class="confirm-dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title" class="dialog-title">Neu starten?</h2>
+    <p class="dialog-text">
+      Alle gezählten Bestände und abgehakten Zeilen werden für den nächsten Tag gelöscht.
+    </p>
+    <div class="dialog-actions">
+      <button type="button" id="dialog-cancel" class="dialog-btn dialog-btn-cancel">
+        Abbrechen
+      </button>
+      <button type="button" id="dialog-confirm" class="dialog-btn dialog-btn-confirm">
+        Zurücksetzen
+      </button>
+    </div>
+  </dialog>
+
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
