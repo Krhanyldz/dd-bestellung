@@ -257,7 +257,16 @@ body {
 }
 
 .order-text {
+  min-width: 0;
+  overflow-wrap: break-word;
   font-weight: 500;
+}
+
+.order-nr {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .order-qty {

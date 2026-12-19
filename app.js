@@ -39,16 +39,35 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw);
-      if (saved && typeof saved === "object") {
-        if (saved.counts && typeof saved.counts === "object") {
-          state.counts = saved.counts;
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) return;
+
+      const validKeys = new Set(PRODUCTS.map((p) => getProductKey(p)));
+
+      if (saved.counts && typeof saved.counts === "object" && !Array.isArray(saved.counts)) {
+        const cleanedCounts = {};
+        for (const [key, val] of Object.entries(saved.counts)) {
+          if (validKeys.has(key) && (typeof val === "string" || typeof val === "number")) {
+            const clean = sanitizeDecimalInput(String(val));
+            if (clean !== "") {
+              cleanedCounts[key] = clean;
+            }
+          }
         }
-        if (saved.checked && typeof saved.checked === "object") {
-          state.checked = saved.checked;
+        state.counts = cleanedCounts;
+      }
+
+      if (saved.checked && typeof saved.checked === "object" && !Array.isArray(saved.checked)) {
+        const cleanedChecked = {};
+        for (const [key, val] of Object.entries(saved.checked)) {
+          if (validKeys.has(key) && val === true) {
+            cleanedChecked[key] = true;
+          }
         }
-        if (saved.area === "kuehlhaus" || saved.area === "kueche" || saved.area === "getraenke") {
-          state.area = saved.area;
-        }
+        state.checked = cleanedChecked;
+      }
+
+      if (saved.area === "kuehlhaus" || saved.area === "kueche" || saved.area === "getraenke") {
+        state.area = saved.area;
       }
     } catch {
       // Falls localStorage blockiert oder defekt ist, mit leerem Zustand starten
@@ -114,7 +133,9 @@
       if (qty > 0) {
         items.push({
           key: getProductKey(product),
+          nr: typeof product.nr === "string" ? product.nr.trim() : "",
           name: product.name,
+          einheit: product.einheit || "",
           liste: product.liste,
           qty
         });
@@ -158,9 +179,11 @@
       nameEl.className = "product-name";
       nameEl.textContent = product.name;
 
+      const einheitSuffix = product.einheit ? ` ${product.einheit}` : "";
+
       const sollEl = document.createElement("span");
       sollEl.className = "product-soll";
-      sollEl.textContent = `Soll: ${formatNumberDE(product.soll)}`;
+      sollEl.textContent = `Soll: ${formatNumberDE(product.soll)}${einheitSuffix}`;
 
       info.append(nameEl, sollEl);
 
@@ -174,7 +197,7 @@
       input.className = "count-input";
       input.placeholder = "Ist";
       input.value = savedValue;
-      input.setAttribute("aria-label", `${product.name} Ist-Bestand (Soll ${formatNumberDE(product.soll)})`);
+      input.setAttribute("aria-label", `${product.name} Ist-Bestand (Soll ${formatNumberDE(product.soll)}${einheitSuffix})`);
 
       if (parseCount(savedValue) !== null) {
         input.classList.add("has-value");
@@ -270,10 +293,17 @@
         const textSpan = document.createElement("span");
         textSpan.className = "order-text";
 
+        if (item.nr) {
+          const nrSpan = document.createElement("span");
+          nrSpan.className = "order-nr";
+          nrSpan.textContent = `${item.nr} · `;
+          textSpan.appendChild(nrSpan);
+        }
+
         const nameNode = document.createTextNode(`${item.name} — `);
         const qtySpan = document.createElement("span");
         qtySpan.className = "order-qty";
-        qtySpan.textContent = String(item.qty);
+        qtySpan.textContent = item.einheit ? `${item.qty} ${item.einheit}` : String(item.qty);
         textSpan.append(nameNode, qtySpan);
 
         const checkSpan = document.createElement("span");
